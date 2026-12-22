@@ -28,6 +28,10 @@ import { RoutePaths } from './routePaths';
 // not lazy loaded since this is the home page.
 import Home from 'src/pages/Home';
 
+const ScriptStudio = lazyWithRetry(
+  () => import(/* webpackChunkName: "ScriptStudio" */ 'src/pages/ScriptStudio'),
+);
+
 const ChartCreation = lazyWithRetry(
   () =>
     import(/* webpackChunkName: "ChartCreation" */ 'src/pages/ChartCreation'),
@@ -268,6 +272,7 @@ export const routes: Routes = [
   { path: RoutePaths.REGISTER, Component: Register, mobileSupported: true },
   { path: RoutePaths.LOGOUT, Component: Login, mobileSupported: true },
   { path: RoutePaths.HOME, Component: Home, mobileSupported: true },
+  { path: RoutePaths.SCRIPT_STUDIO, Component: ScriptStudio },
   { path: RoutePaths.FILE_HANDLER, Component: FileHandler },
   {
     path: RoutePaths.DASHBOARD_LIST,
