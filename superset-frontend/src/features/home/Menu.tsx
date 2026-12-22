@@ -361,8 +361,14 @@ export function withExtensionPages(
   // The sequence is the one `getMenu` settled -- `order` first, then
   // registration order -- so it is preserved here rather than re-sorted.
   const contributed = [...pages];
+  const scriptStudioEntry = {
+    label: t('Script Studio'),
+    name: 'ScriptStudio',
+    url: ensureAppRoot('/script-studio/'),
+  } as unknown as MenuObjectProps;
+
   if (!contributed.length) {
-    return menu;
+    return [...menu, scriptStudioEntry];
   }
 
   const entry = (page: ContributedPage) =>
@@ -386,7 +392,7 @@ export function withExtensionPages(
     }) as unknown as MenuObjectProps;
 
   if (contributed.length <= MAX_CONTRIBUTED_NAV_ENTRIES) {
-    return [...menu, ...contributed.map(entry)];
+    return [...menu, scriptStudioEntry, ...contributed.map(entry)];
   }
 
   // One slot is spent on the dropdown itself, so the bar never holds more
@@ -396,6 +402,7 @@ export function withExtensionPages(
 
   return [
     ...menu,
+    scriptStudioEntry,
     ...inline.map(entry),
     {
       label: t('More'),
@@ -515,6 +522,7 @@ export function Menu({
     Dataset = '/dataset',
     SqlLab = '/sqllab',
     SavedQueries = '/savedqueryview',
+    ScriptStudio = '/script-studio',
   }
 
   // Stable Flask-AppBuilder menu identifiers (`name`), used as menu item keys.
@@ -526,6 +534,7 @@ export function Menu({
     Charts = 'Charts',
     Datasets = 'Datasets',
     SqlLab = 'SQL Lab',
+    ScriptStudio = 'ScriptStudio',
   }
 
   const defaultTabSelection: string[] = [];
@@ -555,6 +564,9 @@ export function Menu({
       }
     }
     switch (true) {
+      case path.startsWith(Paths.ScriptStudio):
+        setActiveTabs([MenuKeys.ScriptStudio]);
+        break;
       case path.startsWith(Paths.Dashboard):
         setActiveTabs([MenuKeys.Dashboards]);
         break;
