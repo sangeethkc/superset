@@ -22,6 +22,7 @@ import {
   serializeScriptStudioYaml,
 } from './specification';
 import type { ScriptStudioDocument } from './specification';
+import NativeChartPreview from './NativeChartPreview';
 
 type Dataset = {
   id: number;
@@ -331,14 +332,27 @@ const Page = () => {
                 <strong>{validation.title}</strong>
                 <div style={{ fontSize: 11, color: 'var(--ant-color-text-secondary, #777)', marginTop: 4 }}>{validation.charts.length} chart definition(s)</div>
               </div>
-              {validation.charts.map(chart => (
-                <div key={chart.id} style={{ padding: 12, border: '1px solid var(--ant-color-border, #eee)', borderRadius: 6, marginBottom: 8 }}>
-                  <strong style={{ display: 'block', fontSize: 13 }}>{chart.title}</strong>
-                  <span style={{ display: 'block', fontSize: 11, color: 'var(--ant-color-text-secondary, #777)', marginTop: 4 }}>{chart.type}</span>
-                  <span style={{ display: 'block', fontSize: 11, marginTop: 6 }}>Dataset: {chart.dataset}</span>
-                </div>
-              ))}
-              <p style={{ fontSize: 11, color: 'var(--ant-color-text-secondary, #777)', marginTop: 14 }}>This is a validated specification outline, not a rendered chart. Native chart preview integration is the next implementation phase.</p>
+              {validation.charts.map(chart => {
+                const chartSpec = parsedSpecification.document?.spec.charts.find(
+                  item => item.id === chart.id,
+                );
+                const dataset = parsedSpecification.document?.spec.datasets.find(
+                  item => item.name === chart.dataset,
+                );
+                return (
+                  <div key={chart.id} style={{ padding: 12, border: '1px solid var(--ant-color-border, #eee)', borderRadius: 6, marginBottom: 12 }}>
+                    <strong style={{ display: 'block', fontSize: 13 }}>{chart.title}</strong>
+                    <span style={{ display: 'block', fontSize: 11, color: 'var(--ant-color-text-secondary, #777)', marginTop: 4 }}>{chart.type}</span>
+                    <span style={{ display: 'block', fontSize: 11, marginTop: 6 }}>Dataset: {chart.dataset}</span>
+                    {!validation.errors.length && chartSpec && dataset && (
+                      <div style={{ marginTop: 12, borderTop: '1px solid var(--ant-color-border, #eee)', paddingTop: 8 }}>
+                        <NativeChartPreview chart={chartSpec} datasetId={dataset.id} />
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+              <p style={{ fontSize: 11, color: 'var(--ant-color-text-secondary, #777)', marginTop: 14 }}>Charts are queried and rendered through Superset's registered visualization plugins and chart-data API. Preview does not save chart or dashboard metadata.</p>
             </div>
           )}
         </aside>
