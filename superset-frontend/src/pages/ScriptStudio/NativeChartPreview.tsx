@@ -95,6 +95,31 @@ const NativeChartPreview = ({
         throw new Error('Superset did not return the requested dataset metadata.');
       }
 
+      const availableColumns = new Set(
+        (dataset.columns ?? []).map(column => column.column_name),
+      );
+      const availableMetrics = new Set(
+        (dataset.metrics ?? []).map(metric => metric.metric_name),
+      );
+      const missingDimensions = (chart.dimensions ?? []).filter(
+        dimension => !availableColumns.has(dimension),
+      );
+      if (missingDimensions.length) {
+        throw new Error(
+          `Unknown dataset column(s): ${missingDimensions.join(', ')}.`,
+        );
+      }
+      if (chart.timeColumn && !availableColumns.has(chart.timeColumn)) {
+        throw new Error(`Unknown time column "${chart.timeColumn}" on this dataset.`);
+      }
+      const missingMetrics = (chart.metrics ?? []).filter(
+        metric => !availableMetrics.has(metric),
+      );
+      if (missingMetrics.length) {
+        throw new Error(
+          `Unknown saved metric(s): ${missingMetrics.join(', ')}. Select metrics defined on the dataset.`,
+        );
+      }
       const formData = {
         datasource: `${datasetId}__${dataset.type || 'table'}`,
         viz_type: chart.type,
