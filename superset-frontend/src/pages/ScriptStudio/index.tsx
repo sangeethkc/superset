@@ -333,12 +333,6 @@ const Page = () => {
                 <div style={{ fontSize: 11, color: 'var(--ant-color-text-secondary, #777)', marginTop: 4 }}>{validation.charts.length} chart definition(s)</div>
               </div>
               {validation.charts.map(chart => {
-                const chartSpec = parsedSpecification.document?.spec.charts.find(
-                  item => item.id === chart.id,
-                );
-                const dataset = parsedSpecification.document?.spec.datasets.find(
-                  item => item.name === chart.dataset,
-                );
                 return (
                   <div key={chart.id} style={{ padding: 12, border: '1px solid var(--ant-color-border, #eee)', borderRadius: 6, marginBottom: 12 }}>
                     <strong style={{ display: 'block', fontSize: 13 }}>{chart.title}</strong>
