@@ -19,9 +19,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   parseScriptStudioYaml,
-  ScriptStudioDocument,
   serializeScriptStudioYaml,
 } from './specification';
+import type { ScriptStudioDocument } from './specification';
 
 type Dataset = {
   id: number;
