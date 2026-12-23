@@ -19,6 +19,7 @@
 import {
   parseScriptStudioYaml,
   SCRIPT_STUDIO_API_VERSION,
+  serializeScriptStudioYaml,
 } from './specification';
 
 const validDocument = (overrides = '') => `
