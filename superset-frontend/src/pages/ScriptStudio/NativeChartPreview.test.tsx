@@ -17,11 +17,15 @@
  * under the License.
  */
 import React from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
+import * as SupersetCore from '@superset-ui/core';
 import { SupersetClient } from '@superset-ui/core';
 import NativeChartPreview from './NativeChartPreview';
 
 describe('NativeChartPreview', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
   it('does not execute a database query until the user requests a preview', () => {
     const getSpy = jest.spyOn(SupersetClient, 'get');
     const postSpy = jest.spyOn(SupersetClient, 'post');
@@ -42,13 +46,11 @@ describe('NativeChartPreview', () => {
     expect(getSpy).not.toHaveBeenCalled();
     expect(postSpy).not.toHaveBeenCalled();
 
-    getSpy.mockRestore();
-    postSpy.mockRestore();
   });
 
   it('rejects an unregistered visualization before requesting dataset data', async () => {
     const registryGet = jest.fn().mockReturnValue(undefined);
-    jest.spyOn(require('@superset-ui/core'), 'getChartMetadataRegistry').mockReturnValue({
+    jest.spyOn(SupersetCore, 'getChartMetadataRegistry').mockReturnValue({
       get: registryGet,
     } as never);
     const getSpy = jest.spyOn(SupersetClient, 'get');
