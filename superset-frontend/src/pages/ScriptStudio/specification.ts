@@ -31,6 +31,9 @@ export type ScriptStudioChart = {
   title: string;
   type: string;
   dataset: string;
+  timeColumn?: string;
+  timeRange?: string;
+  rowLimit?: number;
   metrics?: string[];
   dimensions?: string[];
   filters?: Array<{ expression: string }>;
@@ -216,6 +219,14 @@ export const parseScriptStudioYaml = (source: string): ScriptStudioParseResult =
             `Chart "${chart.id}" references unknown dataset "${chart.dataset}".`,
           ),
         );
+      }
+      for (const field of ['timeColumn', 'timeRange'] as const) {
+        if (chart[field] !== undefined && !isNonEmptyString(chart[field])) {
+          errors.push(diagnostic('Chart "' + chart.id + '" field "' + field + '" must be a non-empty string.'));
+        }
+      }
+      if (chart.rowLimit !== undefined && (!Number.isInteger(chart.rowLimit) || Number(chart.rowLimit) < 1 || Number(chart.rowLimit) > 100000)) {
+        errors.push(diagnostic('Chart "' + chart.id + '" rowLimit must be an integer between 1 and 100000.'));
       }
       for (const field of ['metrics', 'dimensions'] as const) {
         const entries = chart[field];
