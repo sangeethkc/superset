@@ -78,9 +78,6 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const isNonEmptyString = (value: unknown): value is string =>
   typeof value === 'string' && value.trim().length > 0;
 
-const isNonNegativeInteger = (value: unknown): value is number =>
-  Number.isInteger(value) && Number(value) >= 0;
-
 const diagnostic = (message: string): ScriptStudioDiagnostic => ({
   severity: 'error',
   message,
