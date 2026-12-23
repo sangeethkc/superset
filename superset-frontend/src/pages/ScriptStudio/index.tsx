@@ -17,7 +17,11 @@
  * under the License.
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { parseScriptStudioYaml } from './specification';
+import {
+  parseScriptStudioYaml,
+  ScriptStudioDocument,
+  serializeScriptStudioYaml,
+} from './specification';
 
 type Dataset = {
   id: number;
@@ -73,6 +77,7 @@ const Page = () => {
   const [datasetState, setDatasetState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [activeTab, setActiveTab] = useState<'preview' | 'validation'>('preview');
   const [copied, setCopied] = useState(false);
+  const [editorMode, setEditorMode] = useState<'yaml' | 'visual'>('yaml');
 
   useEffect(() => {
     let active = true;
@@ -133,6 +138,32 @@ const Page = () => {
         parsedSpecification.document?.metadata.title ?? 'Untitled dashboard',
     };
   }, [parsedSpecification]);
+
+  const updateDocument = useCallback(
+    (update: (document: ScriptStudioDocument) => ScriptStudioDocument) => {
+      if (parsedSpecification.document) {
+        setScript(
+          serializeScriptStudioYaml(update(parsedSpecification.document)),
+        );
+      }
+    },
+    [parsedSpecification.document],
+  );
+
+  const updateChart = useCallback(
+    (chartId: string, field: 'title' | 'type' | 'dataset', value: string) => {
+      updateDocument(document => ({
+        ...document,
+        spec: {
+          ...document.spec,
+          charts: document.spec.charts.map(chart =>
+            chart.id === chartId ? { ...chart, [field]: value } : chart,
+          ),
+        },
+      }));
+    },
+    [updateDocument],
+  );
 
   const filteredDatasets = useMemo(() => {
     const query = datasetQuery.toLowerCase();
@@ -211,10 +242,34 @@ const Page = () => {
 
         <section style={{ ...panelStyle, overflow: 'hidden' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', borderBottom: '1px solid var(--ant-color-border, #eee)' }}>
-            <strong>dashboard.yaml</strong>
-            <span style={{ fontSize: 12, color: 'var(--ant-color-text-secondary, #777)' }}>YAML · v1</span>
+            <strong>{editorMode === 'yaml' ? 'dashboard.yaml' : 'Visual editor'}</strong>
+            <div style={{ display: 'flex', gap: 6 }}>
+              <button type="button" style={{ ...buttonStyle, padding: '4px 9px', background: editorMode === 'yaml' ? 'var(--ant-color-primary-bg, #e6f4ff)' : 'transparent' }} onClick={() => setEditorMode('yaml')}>YAML</button>
+              <button type="button" style={{ ...buttonStyle, padding: '4px 9px', background: editorMode === 'visual' ? 'var(--ant-color-primary-bg, #e6f4ff)' : 'transparent' }} onClick={() => setEditorMode('visual')} disabled={!parsedSpecification.document} title={!parsedSpecification.document ? 'Fix YAML errors before opening the visual editor' : undefined}>Visual</button>
+            </div>
           </div>
-          <textarea aria-label="Dashboard YAML specification" spellCheck={false} value={script} onChange={event => setScript(event.target.value)} style={{ display: 'block', boxSizing: 'border-box', width: '100%', minHeight: 610, resize: 'vertical', border: 0, outline: 0, padding: 18, background: 'var(--ant-color-bg-elevated, #fafafa)', color: 'var(--ant-color-text, #222)', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontSize: 13, lineHeight: 1.65, tabSize: 2 }} />
+          {editorMode === 'yaml' ? (
+            <textarea aria-label="Dashboard YAML specification" spellCheck={false} value={script} onChange={event => setScript(event.target.value)} style={{ display: 'block', boxSizing: 'border-box', width: '100%', minHeight: 610, resize: 'vertical', border: 0, outline: 0, padding: 18, background: 'var(--ant-color-bg-elevated, #fafafa)', color: 'var(--ant-color-text, #222)', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontSize: 13, lineHeight: 1.65, tabSize: 2 }} />
+          ) : parsedSpecification.document ? (
+            <div style={{ minHeight: 610, padding: 18, background: 'var(--ant-color-bg-elevated, #fafafa)' }}>
+              <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 6 }} htmlFor="script-studio-dashboard-title">Dashboard title</label>
+              <input id="script-studio-dashboard-title" value={parsedSpecification.document.metadata.title} onChange={event => updateDocument(document => ({ ...document, metadata: { ...document.metadata, title: event.target.value } }))} style={{ boxSizing: 'border-box', width: '100%', padding: 9, marginBottom: 18, border: '1px solid var(--ant-color-border, #d9d9d9)', borderRadius: 6, background: 'var(--ant-color-bg-container, #fff)', color: 'var(--ant-color-text, #222)' }} />
+              <h3 style={{ fontSize: 14, margin: '0 0 12px' }}>Charts</h3>
+              {parsedSpecification.document.spec.charts.map(chart => (
+                <section key={chart.id} style={{ padding: 14, marginBottom: 12, border: '1px solid var(--ant-color-border, #d9d9d9)', borderRadius: 6, background: 'var(--ant-color-bg-container, #fff)' }}>
+                  <div style={{ fontSize: 12, color: 'var(--ant-color-text-secondary, #777)', marginBottom: 10 }}>ID: {chart.id}</div>
+                  <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 5 }}>Title</label>
+                  <input aria-label={`Chart title ${chart.id}`} value={chart.title} onChange={event => updateChart(chart.id, 'title', event.target.value)} style={{ boxSizing: 'border-box', width: '100%', padding: 8, marginBottom: 10, border: '1px solid var(--ant-color-border, #d9d9d9)', borderRadius: 6, background: 'var(--ant-color-bg-container, #fff)', color: 'var(--ant-color-text, #222)' }} />
+                  <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 5 }}>Visualization type</label>
+                  <input aria-label={`Visualization type ${chart.id}`} value={chart.type} onChange={event => updateChart(chart.id, 'type', event.target.value)} style={{ boxSizing: 'border-box', width: '100%', padding: 8, marginBottom: 10, border: '1px solid var(--ant-color-border, #d9d9d9)', borderRadius: 6, background: 'var(--ant-color-bg-container, #fff)', color: 'var(--ant-color-text, #222)' }} />
+                  <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 5 }}>Dataset reference</label>
+                  <input aria-label={`Dataset reference ${chart.id}`} value={chart.dataset} onChange={event => updateChart(chart.id, 'dataset', event.target.value)} style={{ boxSizing: 'border-box', width: '100%', padding: 8, border: '1px solid var(--ant-color-border, #d9d9d9)', borderRadius: 6, background: 'var(--ant-color-bg-container, #fff)', color: 'var(--ant-color-text, #222)' }} />
+                </section>
+              ))}
+            </div>
+          ) : (
+            <div role="status" style={{ padding: 18 }}>Correct YAML validation errors before editing visually.</div>
+          )}
           <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 16px', borderTop: '1px solid var(--ant-color-border, #eee)', fontSize: 12, color: 'var(--ant-color-text-secondary, #777)' }}>
             <span>Declarative only · arbitrary code execution is not supported</span>
             <span>{script.split('\n').length} lines</span>
