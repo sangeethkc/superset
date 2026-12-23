@@ -146,7 +146,7 @@ const Page = () => {
   const insertDataset = useCallback((dataset: Dataset) => {
     setScript(current =>
       current.replace(
-        /(name:\\s*pod_metrics\\s*\\n\\s*id:\\s*)\\d+/m,
+        /(name:\s*pod_metrics\s*\n\s*id:\s*)\d+/m,
         `$1${dataset.id}`,
       ),
     );
