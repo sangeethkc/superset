@@ -246,6 +246,7 @@ export const parseScriptStudioYaml = (source: string): ScriptStudioParseResult =
   if (!Array.isArray(layout) || layout.length === 0) {
     errors.push(diagnostic('spec.layout must contain at least one chart placement.'));
   } else {
+    const placedCharts = new Set<string>();
     layout.forEach((item, index) => {
       if (
         !isRecord(item) ||
@@ -263,11 +264,18 @@ export const parseScriptStudioYaml = (source: string): ScriptStudioParseResult =
             `spec.layout[${index}] requires chart, non-negative row/column, and width between 1 and 12.`,
           ),
         );
-      } else if (!chartIds.has(item.chart)) {
-        errors.push(
-          diagnostic(`Layout references unknown chart "${item.chart}".`),
-        );
+        return;
       }
+      if (Number(item.column) + Number(item.width) > 12) {
+        errors.push(diagnostic(`Layout item ${index} extends beyond the 12-column grid.`));
+      }
+      if (!chartIds.has(item.chart)) {
+        errors.push(diagnostic(`Layout references unknown chart "${item.chart}".`));
+      }
+      if (placedCharts.has(item.chart)) {
+        errors.push(diagnostic(`Chart "${item.chart}" appears more than once in the layout.`));
+      }
+      placedCharts.add(item.chart);
     });
   }
 
