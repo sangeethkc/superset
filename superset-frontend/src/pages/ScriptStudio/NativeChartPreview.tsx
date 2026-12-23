@@ -19,6 +19,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   getChartMetadataRegistry,
+  QueryData,
   QueryFormData,
   SupersetClient,
   SuperChart,
@@ -31,7 +32,7 @@ import type { ScriptStudioChart } from './specification';
 type PreviewState =
   | { status: 'loading' }
   | { status: 'error'; message: string }
-  | { status: 'ready'; dataset: Dataset; queriesData: any[]; formData: QueryFormData };
+  | { status: 'ready'; dataset: Dataset; queriesData: QueryData[]; formData: QueryFormData };
 
 type NativeChartPreviewProps = {
   chart: ScriptStudioChart;
