@@ -40,11 +40,34 @@ type NativeChartPreviewProps = {
   datasetId: number;
 };
 
+const NativeChartCanvas = ({
+  chart,
+  preview,
+}: {
+  chart: ScriptStudioChart;
+  preview: Extract<PreviewState, { status: 'ready' }>;
+}) => {
+  const theme = useTheme();
+  return (
+    <div style={{ minHeight: 260, width: '100%' }}>
+      <SuperChart
+        id={`script-studio-${chart.id}`}
+        chartType={chart.type}
+        width={320}
+        height={260}
+        theme={theme}
+        formData={preview.formData}
+        datasource={preview.dataset}
+        queriesData={preview.queriesData}
+      />
+    </div>
+  );
+};
+
 const NativeChartPreview = ({
   chart,
   datasetId,
 }: NativeChartPreviewProps) => {
-  const theme = useTheme();
   const requestId = useRef(0);
   const [preview, setPreview] = useState<PreviewState>({ status: 'idle' });
 
@@ -137,17 +160,8 @@ const NativeChartPreview = ({
   }
 
   return (
-    <div style={{ minHeight: 260, width: '100%' }}>
-      <SuperChart
-        id={`script-studio-${chart.id}`}
-        chartType={chart.type}
-        width={320}
-        height={260}
-        theme={theme}
-        formData={preview.formData}
-        datasource={preview.dataset}
-        queriesData={preview.queriesData}
-      />
+    <div>
+      <NativeChartCanvas chart={chart} preview={preview} />
       <button type="button" onClick={runPreview} style={{ marginTop: 8 }}>Refresh preview</button>
     </div>
   );
