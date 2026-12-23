@@ -27,7 +27,7 @@ describe('Script Studio', () => {
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,
       json: async () => ({ result: [] }),
-    }) as jest.Mock;
+    }) as unknown as typeof fetch;
   });
 
   afterEach(() => {
@@ -45,8 +45,8 @@ describe('Script Studio', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'YAML' }));
     const yamlEditor = screen.getByLabelText('Dashboard YAML specification');
-    expect(yamlEditor).toHaveValue(
-      expect.stringContaining('title: Platform Reliability'),
+    expect((yamlEditor as HTMLTextAreaElement).value).toContain(
+      'title: Platform Reliability',
     );
 
     fireEvent.change(yamlEditor, {
@@ -74,7 +74,8 @@ describe('Script Studio', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'YAML' }));
     expect(
-      screen.getByLabelText('Dashboard YAML specification'),
-    ).toHaveValue(expect.stringContaining('title: CPU Pressure'));
+      (screen.getByLabelText('Dashboard YAML specification') as HTMLTextAreaElement)
+        .value,
+    ).toContain('title: CPU Pressure');
   });
 });
