@@ -154,7 +154,18 @@ const Page = () => {
   );
 
   const updateChart = useCallback(
-    (chartId: string, field: 'title' | 'type' | 'dataset' | 'timeColumn' | 'timeRange' | 'metrics' | 'dimensions', value: string) => {
+    (
+      chartId: string,
+      field:
+        | 'title'
+        | 'type'
+        | 'dataset'
+        | 'timeColumn'
+        | 'timeRange'
+        | 'metrics'
+        | 'dimensions',
+      value: string,
+    ) => {
       updateDocument(document => ({
         ...document,
         spec: {
@@ -162,7 +173,13 @@ const Page = () => {
           charts: document.spec.charts.map(chart =>
             chart.id === chartId
               ? field === 'metrics' || field === 'dimensions'
-                ? { ...chart, [field]: value.split(',').map(item => item.trim()).filter(Boolean) }
+                ? {
+                    ...chart,
+                    [field]: value
+                      .split(',')
+                      .map(item => item.trim())
+                      .filter(Boolean),
+                  }
                 : { ...chart, [field]: value }
               : chart,
           ),
