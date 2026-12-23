@@ -34,8 +34,9 @@ describe('Script Studio', () => {
     global.fetch = originalFetch;
   });
 
-  it('keeps YAML and visual dashboard title edits synchronized', () => {
+  it('keeps YAML and visual dashboard title edits synchronized', async () => {
     render(<Page />);
+    await screen.findByText('No matching datasets.');
 
     fireEvent.click(screen.getByRole('button', { name: 'Visual' }));
     const titleInput = screen.getByLabelText('Dashboard title');
@@ -64,8 +65,9 @@ describe('Script Studio', () => {
     );
   });
 
-  it('keeps chart edits synchronized with the YAML document', () => {
+  it('keeps chart edits synchronized with the YAML document', async () => {
     render(<Page />);
+    await screen.findByText('No matching datasets.');
 
     fireEvent.click(screen.getByRole('button', { name: 'Visual' }));
     fireEvent.change(screen.getByLabelText('Chart title cpu-utilization'), {
