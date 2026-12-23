@@ -165,4 +165,35 @@ describe('parseScriptStudioYaml', () => {
     );
   });
 
+  it('rejects layout items that exceed the dashboard grid', () => {
+    const result = parseScriptStudioYaml(
+      validDocument().replace('column: 0', 'column: 8'),
+    );
+
+    expect(result.diagnostics).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          message: expect.stringContaining('extends beyond the 12-column grid'),
+        }),
+      ]),
+    );
+  });
+
+  it('rejects duplicate chart placements', () => {
+    const result = parseScriptStudioYaml(
+      validDocument().replace(
+        '  layout:',
+        '    - chart: event-volume\n      row: 1\n      column: 0\n      width: 12\n  layout:',
+      ),
+    );
+
+    expect(result.diagnostics).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          message: expect.stringContaining('appears more than once in the layout'),
+        }),
+      ]),
+    );
+  });
+
 });
