@@ -241,7 +241,7 @@ const Page = () => {
                 <span style={{ fontSize: 11, color: validation.errors.length ? 'var(--ant-color-error, #cf1322)' : 'var(--ant-color-success, #389e0d)' }}>{validation.errors.length ? 'Needs attention' : 'Structure valid'}</span>
               </div>
               <div style={{ padding: 12, background: 'var(--ant-color-bg-layout, #f5f5f5)', borderRadius: 6, marginBottom: 12 }}>
-                <strong>{script.match(/^\s*title:\s*(.+)$/m)?.[1]?.trim() ?? 'Untitled dashboard'}</strong>
+                <strong>{validation.title}</strong>
                 <div style={{ fontSize: 11, color: 'var(--ant-color-text-secondary, #777)', marginTop: 4 }}>{validation.charts.length} chart definition(s)</div>
               </div>
               {validation.charts.map(chart => (
