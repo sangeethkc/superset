@@ -37,6 +37,9 @@ spec:
       title: Event volume
       type: echarts_timeseries_line
       dataset: events
+      timeColumn: __timestamp
+      timeRange: Last 7 days
+      rowLimit: 5000
       metrics:
         - count
   layout:
@@ -143,6 +146,20 @@ describe('parseScriptStudioYaml', () => {
       expect.arrayContaining([
         expect.objectContaining({
           message: expect.stringContaining('non-negative row/column'),
+        }),
+      ]),
+    );
+  });
+
+  it('rejects row limits outside the supported range', () => {
+    const result = parseScriptStudioYaml(
+      validDocument().replace('rowLimit: 5000', 'rowLimit: 0'),
+    );
+
+    expect(result.diagnostics).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          message: expect.stringContaining('rowLimit must be an integer'),
         }),
       ]),
     );
