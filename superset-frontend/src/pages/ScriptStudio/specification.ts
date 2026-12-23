@@ -16,7 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-import { JSON_SCHEMA, load } from 'js-yaml';
+import { dump, JSON_SCHEMA, load } from 'js-yaml';
 
 export const SCRIPT_STUDIO_API_VERSION = 'scriptstudio.superset.io/v1';
 export const SCRIPT_STUDIO_KIND = 'Dashboard';
@@ -82,6 +82,15 @@ const diagnostic = (message: string): ScriptStudioDiagnostic => ({
   severity: 'error',
   message,
 });
+
+export const serializeScriptStudioYaml = (
+  document: ScriptStudioDocument,
+): string =>
+  dump(document, {
+    lineWidth: 100,
+    noRefs: true,
+    sortKeys: false,
+  });
 
 export const parseScriptStudioYaml = (source: string): ScriptStudioParseResult => {
   let value: unknown;
