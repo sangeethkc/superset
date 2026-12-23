@@ -134,4 +134,18 @@ describe('parseScriptStudioYaml', () => {
     expect(roundTrip.document).toEqual(parsed.document);
   });
 
+  it('rejects negative layout coordinates', () => {
+    const result = parseScriptStudioYaml(
+      validDocument().replace('row: 0', 'row: -1'),
+    );
+
+    expect(result.diagnostics).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          message: expect.stringContaining('non-negative row/column'),
+        }),
+      ]),
+    );
+  });
+
 });
