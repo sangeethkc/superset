@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+<rect width="1440" height="900" fill="#f6f7f9"/>
+<rect width="1440" height="68" fill="#fff"/><path d="M0 67.5H1440" stroke="#dfe3e8"/>
+<text x="36" y="43" font-family="Arial,sans-serif" font-size="23" font-weight="700" fill="#202632">Superset</text>
+<text x="190" y="43" font-family="Arial,sans-serif" font-size="20" font-weight="600" fill="#202632">Script Studio</text>
+<rect x="1215" y="17" width="180" height="36" rx="6" fill="#1769aa"/><text x="1305" y="40" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#fff">Validate spec</text>
+<text x="36" y="112" font-family="Arial,sans-serif" font-size="14" fill="#697586">WORKSPACE  /  NEW DASHBOARD SPEC</text>
+<rect x="28" y="136" width="270" height="716" rx="8" fill="#fff" stroke="#dfe3e8"/>
+<text x="52" y="176" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#202632">Datasets</text>
+<rect x="48" y="195" width="230" height="38" rx="5" fill="#f7f8fa" stroke="#dfe3e8"/><text x="62" y="219" font-family="Arial,sans-serif" font-size="13" fill="#788392">Search datasets</text>
+<text x="52" y="270" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#8993a1">AVAILABLE</text>
+<g font-family="Arial,sans-serif" font-size="14" fill="#303846"><text x="66" y="313">▦  orders</text><text x="66" y="359">▦  customers</text><text x="66" y="405">▦  payments</text><text x="66" y="451">▦  subscriptions</text></g>
+<rect x="316" y="136" width="650" height="716" rx="8" fill="#fff" stroke="#dfe3e8"/>
+<text x="340" y="176" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#202632">YAML specification</text>
+<text x="922" y="176" text-anchor="end" font-family="Arial,sans-serif" font-size="12" fill="#8993a1">script.yaml</text>
+<rect x="336" y="195" width="610" height="560" rx="5" fill="#1e2530"/>
+<g font-family="monospace" font-size="15"><g fill="#8290a2"><text x="357" y="235">1</text><text x="357" y="271">2</text><text x="357" y="307">3</text><text x="357" y="343">4</text><text x="357" y="379">5</text><text x="357" y="415">6</text><text x="357" y="451">7</text><text x="357" y="487">8</text><text x="357" y="523">9</text><text x="349" y="559">10</text><text x="349" y="595">11</text></g><g fill="#d6e2f0"><text x="395" y="235">version: 1</text><text x="395" y="271">dashboard:</text><text x="420" y="307">name: Revenue overview</text><text x="395" y="343">datasets:</text><text x="420" y="379">- ref: orders</text><text x="395" y="415">charts:</text><text x="420" y="451">- id: monthly_revenue</text><text x="445" y="487">type: line</text><text x="445" y="523">dataset: orders</text><text x="445" y="559">metric: sum(amount)</text><text x="395" y="595">layout:</text></g><g fill="#a6d6a8"><text x="420" y="631">- chart: monthly_revenue</text></g></g>
+<rect x="336" y="774" width="610" height="54" rx="5" fill="#f7f8fa"/><text x="356" y="807" font-family="Arial,sans-serif" font-size="13" fill="#657181">YAML editor • schema validation • no arbitrary code execution</text>
+<rect x="984" y="136" width="428" height="716" rx="8" fill="#fff" stroke="#dfe3e8"/>
+<text x="1008" y="176" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#202632">Dashboard preview</text>
+<text x="1008" y="210" font-family="Arial,sans-serif" font-size="13" fill="#8993a1">Specification outline • not yet published</text>
+<rect x="1008" y="238" width="180" height="112" rx="6" fill="#f7f9fb" stroke="#dfe3e8"/><text x="1024" y="267" font-family="Arial,sans-serif" font-size="12" fill="#778292">TOTAL REVENUE</text><text x="1024" y="316" font-family="Arial,sans-serif" font-size="27" font-weight="700" fill="#202632">$248.6K</text>
+<rect x="1204" y="238" width="184" height="112" rx="6" fill="#f7f9fb" stroke="#dfe3e8"/><text x="1220" y="267" font-family="Arial,sans-serif" font-size="12" fill="#778292">ORDERS</text><text x="1220" y="316" font-family="Arial,sans-serif" font-size="27" font-weight="700" fill="#202632">3,842</text>
+<rect x="1008" y="368" width="380" height="250" rx="6" fill="#fff" stroke="#dfe3e8"/><text x="1028" y="399" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#303846">Monthly revenue</text><path d="M1035 566H1362M1035 515H1362M1035 464H1362" stroke="#edf0f3"/><path d="M1045 550L1095 526L1145 540L1195 480L1245 497L1295 442L1350 455" fill="none" stroke="#2475b9" stroke-width="3"/><path d="M1045 550L1095 526L1145 540L1195 480L1245 497L1295 442L1350 455" fill="none" stroke="#2475b9" stroke-width="8" opacity=".08"/>
+<rect x="1008" y="638" width="380" height="76" rx="6" fill="#f7f9fb" stroke="#dfe3e8"/><text x="1028" y="669" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#303846">Validation</text><text x="1028" y="694" font-family="Arial,sans-serif" font-size="13" fill="#31835b">✓ Structure valid • 2 datasets • 3 charts</text>
+<rect x="1008" y="738" width="380" height="76" rx="6" fill="#fff" stroke="#dfe3e8"/><text x="1028" y="769" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#303846">Publish workflow</text><text x="1028" y="794" font-family="Arial,sans-serif" font-size="13" fill="#778292">Review diff → confirm → publish to Superset</text>
+</svg>
