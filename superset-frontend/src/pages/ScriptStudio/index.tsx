@@ -344,19 +344,49 @@ const Page = () => {
                     <strong style={{ display: 'block', fontSize: 13 }}>{chart.title}</strong>
                     <span style={{ display: 'block', fontSize: 11, color: 'var(--ant-color-text-secondary, #777)', marginTop: 4 }}>{chart.type}</span>
                     <span style={{ display: 'block', fontSize: 11, marginTop: 6 }}>Dataset: {chart.dataset}</span>
-                    {!validation.errors.length && chartSpec && dataset && (
-                      <div style={{ marginTop: 12, borderTop: '1px solid var(--ant-color-border, #eee)', paddingTop: 8 }}>
-                        <NativeChartPreview chart={chartSpec} datasetId={dataset.id} />
-                      </div>
-                    )}
                   </div>
                 );
               })}
-              <p style={{ fontSize: 11, color: 'var(--ant-color-text-secondary, #777)', marginTop: 14 }}>Charts are queried and rendered through Superset's registered visualization plugins and chart-data API. Preview does not save chart or dashboard metadata.</p>
+              <p style={{ fontSize: 11, color: 'var(--ant-color-text-secondary, #777)', marginTop: 14 }}>Run a chart preview in the dashboard canvas below. Queries execute only when explicitly requested.</p>
             </div>
           )}
         </aside>
       </div>
+      {parsedSpecification.document && !validation.errors.length && (
+        <section style={{ ...panelStyle, marginTop: 20, padding: 16, overflow: 'hidden' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+            <div>
+              <h2 style={{ fontSize: 16, margin: 0 }}>Dashboard preview</h2>
+              <p style={{ fontSize: 12, color: 'var(--ant-color-text-secondary, #777)', margin: '4px 0 0' }}>Native Superset chart rendering · preview queries are manually triggered</p>
+            </div>
+            <strong style={{ fontSize: 13 }}>{parsedSpecification.document.metadata.title}</strong>
+          </div>
+          <div style={{ overflowX: 'auto' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12, minmax(0, 1fr))', gridAutoRows: 'minmax(320px, auto)', gap: 16, minWidth: 960 }}>
+              {parsedSpecification.document.spec.layout.map((item, index) => {
+                const chart = parsedSpecification.document?.spec.charts.find(
+                  candidate => candidate.id === item.chart,
+                );
+                const dataset = parsedSpecification.document?.spec.datasets.find(
+                  candidate => candidate.name === chart?.dataset,
+                );
+                if (!chart || !dataset) {
+                  return null;
+                }
+                return (
+                  <article key={`${item.chart}-${index}`} style={{ gridColumn: `${item.column + 1} / span ${item.width}`, gridRow: item.row + 1, minWidth: 0, padding: 12, border: '1px solid var(--ant-color-border, #eee)', borderRadius: 8, background: 'var(--ant-color-bg-container, #fff)' }}>
+                    <strong style={{ display: 'block', fontSize: 13 }}>{chart.title}</strong>
+                    <span style={{ display: 'block', fontSize: 11, color: 'var(--ant-color-text-secondary, #777)', marginTop: 4 }}>{chart.type}</span>
+                    <div style={{ marginTop: 12 }}>
+                      <NativeChartPreview chart={chart} datasetId={dataset.id} />
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
     </main>
   );
 };
