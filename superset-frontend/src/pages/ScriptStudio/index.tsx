@@ -17,6 +17,7 @@
  * under the License.
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { parseScriptStudioYaml } from './specification';
 
 type Dataset = {
   id: number;
@@ -32,41 +33,39 @@ type ScriptChart = {
   type: string;
 };
 
-const STARTER_SCRIPT = `version: 1
-dashboard:
+const STARTER_SCRIPT = `apiVersion: scriptstudio.superset.io/v1
+kind: Dashboard
+metadata:
+  name: kubernetes-platform-overview
   title: Kubernetes Platform Overview
   description: Operational health at a glance
-
-datasets:
-  - name: pod_metrics
-    id: 12
-
-charts:
-  - id: cpu-utilization
-    title: CPU Utilization
-    type: echarts_timeseries_line
-    dataset: pod_metrics
-    metrics:
-      - cpu_usage
-
-  - id: memory-usage
-    title: Memory Usage
-    type: echarts_timeseries_line
-    dataset: pod_metrics
-    metrics:
-      - memory_working_set
-
-layout:
-  - chart: cpu-utilization
-    row: 0
-    column: 0
-    width: 6
-  - chart: memory-usage
-    row: 0
-    column: 6
-    width: 6
+spec:
+  datasets:
+    - name: pod_metrics
+      id: 12
+  charts:
+    - id: cpu-utilization
+      title: CPU Utilization
+      type: echarts_timeseries_line
+      dataset: pod_metrics
+      metrics:
+        - cpu_usage
+    - id: memory-usage
+      title: Memory Usage
+      type: echarts_timeseries_line
+      dataset: pod_metrics
+      metrics:
+        - memory_working_set
+  layout:
+    - chart: cpu-utilization
+      row: 0
+      column: 0
+      width: 6
+    - chart: memory-usage
+      row: 0
+      column: 6
+      width: 6
 `;
-
 const Page = () => {
   const [script, setScript] = useState(STARTER_SCRIPT);
   const [datasets, setDatasets] = useState<Dataset[]>([]);
@@ -103,46 +102,37 @@ const Page = () => {
     };
   }, []);
 
+  const parsedSpecification = useMemo(
+    () => parseScriptStudioYaml(script),
+    [script],
+  );
   const validation = useMemo(() => {
-    const errors: string[] = [];
-    const warnings: string[] = [];
-    if (!/^version:\s*1\s*$/m.test(script)) {
-      errors.push('Add “version: 1” to identify the Script Studio format.');
-    }
-    if (!/^dashboard:\s*$/m.test(script)) {
-      errors.push('A dashboard block is required.');
-    }
-    if (!/^charts:\s*$/m.test(script)) {
-      errors.push('Add at least one chart under charts:.');
-    }
-    if (!/^\s+- id:\s*[\w-]+\s*$/m.test(script)) {
-      errors.push('Each chart needs a stable id.');
-    }
-    if (/\b(python|javascript|exec|eval|__import__)\s*[:(]/i.test(script)) {
-      errors.push('Executable code is not supported. Scripts must remain declarative YAML.');
-    }
-    if (!/^layout:\s*$/m.test(script)) {
-      warnings.push('No layout block found. The dashboard will use Superset’s default layout.');
-    }
-    const chartMatches = [...script.matchAll(/^\s+- id:\s*([\w-]+)\s*$/gm)];
-    const charts: ScriptChart[] = chartMatches.map((match, index) => {
-      const start = match.index ?? 0;
-      const end = chartMatches[index + 1]?.index ?? script.length;
-      const block = script.slice(start, end);
-      const value = (key: string) =>
-        block.match(new RegExp(`^\\s*${key}:\\s*([^\\n#]+)`, 'm'))?.[1]?.trim() ?? '';
-      return {
-        id: match[1],
-        title: value('title') || match[1],
-        type: value('type') || 'chart type not set',
-        dataset: value('dataset') || 'dataset not set',
-      };
-    });
-    if (charts.length === 0 && !errors.length) {
-      errors.push('Define at least one chart.');
-    }
-    return { errors, warnings, charts };
-  }, [script]);
+    const errors = parsedSpecification.diagnostics
+      .filter(item => item.severity === 'error')
+      .map(item => ({
+        message: item.message,
+        location:
+          item.line !== undefined
+            ? ` (line ${item.line}${item.column ? `, column ${item.column}` : ''})`
+            : '',
+      }));
+    const charts: ScriptChart[] =
+      parsedSpecification.document?.spec.charts.map(chart => ({
+        id: chart.id,
+        title: chart.title,
+        type: chart.type,
+        dataset: chart.dataset,
+      })) ?? [];
+    return {
+      errors,
+      warnings: parsedSpecification.diagnostics
+        .filter(item => item.severity === 'warning')
+        .map(item => item.message),
+      charts,
+      title:
+        parsedSpecification.document?.metadata.title ?? 'Untitled dashboard',
+    };
+  }, [parsedSpecification]);
 
   const filteredDatasets = useMemo(() => {
     const query = datasetQuery.toLowerCase();
@@ -155,7 +145,10 @@ const Page = () => {
 
   const insertDataset = useCallback((dataset: Dataset) => {
     setScript(current =>
-      current.replace('id: 12', `id: ${dataset.id}`),
+      current.replace(
+        /(name:\\s*pod_metrics\\s*\\n\\s*id:\\s*)\\d+/m,
+        `$1${dataset.id}`,
+      ),
     );
   }, []);
 
@@ -236,7 +229,7 @@ const Page = () => {
           {activeTab === 'validation' ? (
             <div>
               <h3 style={{ fontSize: 14 }}>Specification checks</h3>
-              {validation.errors.map(error => <p key={error} role="alert" style={{ color: 'var(--ant-color-error, #cf1322)', fontSize: 12 }}>Error: {error}</p>)}
+              {validation.errors.map(error => <p key={error.message} role="alert" style={{ color: 'var(--ant-color-error, #cf1322)', fontSize: 12 }}>Error: {error.message}{error.location}</p>)}
               {validation.warnings.map(warning => <p key={warning} style={{ color: 'var(--ant-color-warning, #d48806)', fontSize: 12 }}>Warning: {warning}</p>)}
               {!validation.errors.length && !validation.warnings.length && <p style={{ color: 'var(--ant-color-success, #389e0d)' }}>Basic structure checks passed.</p>}
               <p style={{ fontSize: 11, color: 'var(--ant-color-text-secondary, #777)' }}>These are client-side structural checks. Server-side schema, dataset, column, and permission validation will run before publish.</p>
@@ -258,7 +251,7 @@ const Page = () => {
                   <span style={{ display: 'block', fontSize: 11, marginTop: 6 }}>Dataset: {chart.dataset}</span>
                 </div>
               ))}
-              <p style={{ fontSize: 11, color: 'var(--ant-color-text-secondary, #777)', marginTop: 14 }}>This is a specification preview, not a rendered chart. Live chart previews will use Superset’s existing chart preview service.</p>
+              <p style={{ fontSize: 11, color: 'var(--ant-color-text-secondary, #777)', marginTop: 14 }}>This is a validated specification outline, not a rendered chart. Native chart preview integration is the next implementation phase.</p>
             </div>
           )}
         </aside>
