@@ -16,7 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   getChartMetadataRegistry,
   QueryData,
@@ -30,6 +30,7 @@ import { buildV1ChartDataPayload } from 'src/explore/exploreUtils';
 import type { ScriptStudioChart } from './specification';
 
 type PreviewState =
+  | { status: 'idle' }
   | { status: 'loading' }
   | { status: 'error'; message: string }
   | { status: 'ready'; dataset: Dataset; queriesData: QueryData[]; formData: QueryFormData };
@@ -44,77 +45,93 @@ const NativeChartPreview = ({
   datasetId,
 }: NativeChartPreviewProps) => {
   const theme = useTheme();
-  const [preview, setPreview] = useState<PreviewState>({ status: 'loading' });
+  const requestId = useRef(0);
+  const [preview, setPreview] = useState<PreviewState>({ status: 'idle' });
 
   useEffect(() => {
-    let active = true;
-    const loadPreview = async () => {
-      setPreview({ status: 'loading' });
-      try {
-        if (!getChartMetadataRegistry().get(chart.type)) {
-          throw new Error(
-            `Visualization type "${chart.type}" is not registered in this Superset instance.`,
-          );
-        }
-
-        const datasetResponse = await SupersetClient.get({
-          endpoint: `/api/v1/dataset/${datasetId}`,
-        });
-        const dataset = datasetResponse.json.result as Dataset;
-        if (!dataset || dataset.id !== datasetId) {
-          throw new Error('Superset did not return the requested dataset metadata.');
-        }
-
-        const formData = {
-          datasource: `${datasetId}__${dataset.type || 'table'}`,
-          viz_type: chart.type,
-          metrics: chart.metrics ?? [],
-          groupby: chart.dimensions ?? [],
-          ...(chart.timeColumn ? { granularity_sqla: chart.timeColumn } : {}),
-          time_range: chart.timeRange || 'No filter',
-          row_limit: chart.rowLimit ?? 10000,
-        } as QueryFormData;
-        const queryContext = await buildV1ChartDataPayload({
-          formData,
-          resultFormat: 'json',
-          resultType: 'full',
-        });
-        const queryResponse = await SupersetClient.post({
-          endpoint: '/api/v1/chart/data',
-          jsonPayload: queryContext,
-        });
-        const queriesData = queryResponse.json.result;
-        if (!Array.isArray(queriesData)) {
-          throw new Error('Superset returned an unexpected chart-data response.');
-        }
-        if (active) {
-          setPreview({ status: 'ready', dataset, queriesData, formData });
-        }
-      } catch (error) {
-        if (active) {
-          setPreview({
-            status: 'error',
-            message:
-              error instanceof Error
-                ? error.message
-                : 'Unable to generate a native chart preview.',
-          });
-        }
-      }
-    };
-    loadPreview();
-    return () => {
-      active = false;
-    };
+    requestId.current += 1;
+    setPreview({ status: 'idle' });
   }, [chart, datasetId]);
 
+  const runPreview = useCallback(async () => {
+    const currentRequest = requestId.current + 1;
+    requestId.current = currentRequest;
+    setPreview({ status: 'loading' });
+    try {
+      if (!getChartMetadataRegistry().get(chart.type)) {
+        throw new Error(
+          `Visualization type "${chart.type}" is not registered in this Superset instance.`,
+        );
+      }
+
+      const datasetResponse = await SupersetClient.get({
+        endpoint: `/api/v1/dataset/${datasetId}`,
+      });
+      const dataset = datasetResponse.json.result as Dataset;
+      if (!dataset || dataset.id !== datasetId) {
+        throw new Error('Superset did not return the requested dataset metadata.');
+      }
+
+      const formData = {
+        datasource: `${datasetId}__${dataset.type || 'table'}`,
+        viz_type: chart.type,
+        metrics: chart.metrics ?? [],
+        groupby: chart.dimensions ?? [],
+        ...(chart.timeColumn ? { granularity_sqla: chart.timeColumn } : {}),
+        time_range: chart.timeRange || 'No filter',
+        row_limit: chart.rowLimit ?? 10000,
+      } as QueryFormData;
+      const queryContext = await buildV1ChartDataPayload({
+        formData,
+        resultFormat: 'json',
+        resultType: 'full',
+      });
+      const queryResponse = await SupersetClient.post({
+        endpoint: '/api/v1/chart/data',
+        jsonPayload: queryContext,
+      });
+      const queriesData = queryResponse.json.result;
+      if (!Array.isArray(queriesData)) {
+        throw new Error('Superset returned an unexpected chart-data response.');
+      }
+      if (requestId.current === currentRequest) {
+        setPreview({ status: 'ready', dataset, queriesData, formData });
+      }
+    } catch (error) {
+      if (requestId.current === currentRequest) {
+        setPreview({
+          status: 'error',
+          message:
+            error instanceof Error
+              ? error.message
+              : 'Unable to generate a native chart preview.',
+        });
+      }
+    }
+  }, [chart, datasetId]);
+
+  if (preview.status === 'idle') {
+    return (
+      <button type="button" onClick={runPreview} style={{
+        border: '1px solid var(--ant-color-border, #d9d9d9)',
+        borderRadius: 6,
+        padding: '6px 10px',
+        background: 'var(--ant-color-bg-container, #fff)',
+        color: 'var(--ant-color-text, #222)',
+        cursor: 'pointer',
+      }}>Run native preview</button>
+    );
+  }
   if (preview.status === 'loading') {
-    return <div role="status" style={{ padding: 16 }}>Loading native preview…</div>;
+    return <div role="status" style={{ padding: 16 }}>Running chart query…</div>;
   }
   if (preview.status === 'error') {
     return (
-      <div role="alert" style={{ padding: 12, color: 'var(--ant-color-error, #cf1322)', fontSize: 12 }}>
-        Preview unavailable: {preview.message}
+      <div>
+        <div role="alert" style={{ padding: 12, color: 'var(--ant-color-error, #cf1322)', fontSize: 12 }}>
+          Preview unavailable: {preview.message}
+        </div>
+        <button type="button" onClick={runPreview}>Retry preview</button>
       </div>
     );
   }
@@ -124,13 +141,14 @@ const NativeChartPreview = ({
       <SuperChart
         id={`script-studio-${chart.id}`}
         chartType={chart.type}
-        width={640}
+        width={320}
         height={260}
         theme={theme}
         formData={preview.formData}
         datasource={preview.dataset}
         queriesData={preview.queriesData}
       />
+      <button type="button" onClick={runPreview} style={{ marginTop: 8 }}>Refresh preview</button>
     </div>
   );
 };
