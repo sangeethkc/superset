@@ -123,4 +123,15 @@ describe('parseScriptStudioYaml', () => {
       ]),
     );
   });
+  it('serializes the canonical document back to valid YAML', () => {
+    const parsed = parseScriptStudioYaml(validDocument());
+
+    expect(parsed.document).toBeDefined();
+    const serialized = serializeScriptStudioYaml(parsed.document!);
+    const roundTrip = parseScriptStudioYaml(serialized);
+
+    expect(roundTrip.diagnostics).toEqual([]);
+    expect(roundTrip.document).toEqual(parsed.document);
+  });
+
 });
