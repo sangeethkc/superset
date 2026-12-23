@@ -52,6 +52,9 @@ spec:
       title: CPU Utilization
       type: echarts_timeseries_line
       dataset: pod_metrics
+      timeColumn: __timestamp
+      timeRange: Last 7 days
+      rowLimit: 10000
       metrics:
         - cpu_usage
     - id: memory-usage
@@ -151,7 +154,7 @@ const Page = () => {
   );
 
   const updateChart = useCallback(
-    (chartId: string, field: 'title' | 'type' | 'dataset', value: string) => {
+    (chartId: string, field: 'title' | 'type' | 'dataset' | 'timeColumn' | 'timeRange', value: string) => {
       updateDocument(document => ({
         ...document,
         spec: {
@@ -264,6 +267,10 @@ const Page = () => {
                   <input id={`chart-type-${chart.id}`} aria-label={`Visualization type ${chart.id}`} value={chart.type} onChange={event => updateChart(chart.id, 'type', event.target.value)} style={{ boxSizing: 'border-box', width: '100%', padding: 8, marginBottom: 10, border: '1px solid var(--ant-color-border, #d9d9d9)', borderRadius: 6, background: 'var(--ant-color-bg-container, #fff)', color: 'var(--ant-color-text, #222)' }} />
                   <label htmlFor={`chart-dataset-${chart.id}`} style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 5 }}>Dataset reference</label>
                   <input id={`chart-dataset-${chart.id}`} aria-label={`Dataset reference ${chart.id}`} value={chart.dataset} onChange={event => updateChart(chart.id, 'dataset', event.target.value)} style={{ boxSizing: 'border-box', width: '100%', padding: 8, border: '1px solid var(--ant-color-border, #d9d9d9)', borderRadius: 6, background: 'var(--ant-color-bg-container, #fff)', color: 'var(--ant-color-text, #222)' }} />
+                  <label htmlFor={`chart-time-column-${chart.id}`} style={{ display: 'block', fontSize: 12, fontWeight: 600, margin: '10px 0 5px' }}>Time column</label>
+                  <input id={`chart-time-column-${chart.id}`} aria-label={`Time column ${chart.id}`} value={chart.timeColumn ?? ''} onChange={event => updateChart(chart.id, 'timeColumn', event.target.value)} style={{ boxSizing: 'border-box', width: '100%', padding: 8, border: '1px solid var(--ant-color-border, #d9d9d9)', borderRadius: 6, background: 'var(--ant-color-bg-container, #fff)', color: 'var(--ant-color-text, #222)' }} />
+                  <label htmlFor={`chart-time-range-${chart.id}`} style={{ display: 'block', fontSize: 12, fontWeight: 600, margin: '10px 0 5px' }}>Time range</label>
+                  <input id={`chart-time-range-${chart.id}`} aria-label={`Time range ${chart.id}`} value={chart.timeRange ?? ''} onChange={event => updateChart(chart.id, 'timeRange', event.target.value)} style={{ boxSizing: 'border-box', width: '100%', padding: 8, border: '1px solid var(--ant-color-border, #d9d9d9)', borderRadius: 6, background: 'var(--ant-color-bg-container, #fff)', color: 'var(--ant-color-text, #222)' }} />
                 </section>
               ))}
             </div>
