@@ -73,11 +73,18 @@ describe('Script Studio', () => {
     fireEvent.change(screen.getByLabelText('Chart title cpu-utilization'), {
       target: { value: 'CPU Pressure' },
     });
+    fireEvent.change(screen.getByLabelText('Metrics cpu-utilization'), {
+      target: { value: 'cpu_usage, cpu_throttled' },
+    });
 
     fireEvent.click(screen.getByRole('button', { name: 'YAML' }));
     expect(
       (screen.getByLabelText('Dashboard YAML specification') as HTMLTextAreaElement)
         .value,
     ).toContain('title: CPU Pressure');
+    expect(
+      (screen.getByLabelText('Dashboard YAML specification') as HTMLTextAreaElement)
+        .value,
+    ).toContain('- cpu_throttled');
   });
 });
