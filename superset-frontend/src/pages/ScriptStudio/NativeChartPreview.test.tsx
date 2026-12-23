@@ -17,7 +17,7 @@
  * under the License.
  */
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { SupersetClient } from '@superset-ui/core';
 import NativeChartPreview from './NativeChartPreview';
 
@@ -44,5 +44,143 @@ describe('NativeChartPreview', () => {
 
     getSpy.mockRestore();
     postSpy.mockRestore();
+  });
+
+  it('rejects an unregistered visualization before requesting dataset data', async () => {
+    const registryGet = jest.fn().mockReturnValue(undefined);
+    jest.spyOn(require('@superset-ui/core'), 'getChartMetadataRegistry').mockReturnValue({
+      get: registryGet,
+    } as never);
+    const getSpy = jest.spyOn(SupersetClient, 'get');
+
+    render(
+      <NativeChartPreview
+        chart={{
+          id: 'unsupported',
+          title: 'Unsupported chart',
+          type: 'not_registered',
+          dataset: 'requests',
+        }}
+        datasetId={7}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Run native preview' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'is not registered in this Superset instance',
+    );
+    expect(getSpy).not.toHaveBeenCalled();
+  });
+
+  it('rejects missing dataset columns before executing the chart query', async () => {
+    jest.spyOn(require('@superset-ui/core'), 'getChartMetadataRegistry').mockReturnValue({
+      get: jest.fn().mockReturnValue({}),
+    } as never);
+    jest.spyOn(SupersetClient, 'get').mockResolvedValue({
+      json: {
+        result: {
+          id: 7,
+          type: 'table',
+          columns: [{ column_name: 'created_at' }],
+          metrics: [{ metric_name: 'count' }],
+        },
+      },
+    } as never);
+    const postSpy = jest.spyOn(SupersetClient, 'post');
+
+    render(
+      <NativeChartPreview
+        chart={{
+          id: 'requests-by-status',
+          title: 'Requests by status',
+          type: 'echarts_timeseries_line',
+          dataset: 'requests',
+          dimensions: ['missing_status'],
+          metrics: ['count'],
+        }}
+        datasetId={7}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Run native preview' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Unknown dataset column(s): missing_status',
+    );
+    expect(postSpy).not.toHaveBeenCalled();
+  });
+
+  it('rejects missing saved metrics before executing the chart query', async () => {
+    jest.spyOn(require('@superset-ui/core'), 'getChartMetadataRegistry').mockReturnValue({
+      get: jest.fn().mockReturnValue({}),
+    } as never);
+    jest.spyOn(SupersetClient, 'get').mockResolvedValue({
+      json: {
+        result: {
+          id: 7,
+          type: 'table',
+          columns: [{ column_name: 'created_at' }],
+          metrics: [{ metric_name: 'count' }],
+        },
+      },
+    } as never);
+    const postSpy = jest.spyOn(SupersetClient, 'post');
+
+    render(
+      <NativeChartPreview
+        chart={{
+          id: 'requests-by-status',
+          title: 'Requests by status',
+          type: 'echarts_timeseries_line',
+          dataset: 'requests',
+          metrics: ['unknown_metric'],
+        }}
+        datasetId={7}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Run native preview' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Unknown saved metric(s): unknown_metric',
+    );
+    expect(postSpy).not.toHaveBeenCalled();
+  });
+
+  it('rejects a dataset response for a different dataset id', async () => {
+    jest.spyOn(require('@superset-ui/core'), 'getChartMetadataRegistry').mockReturnValue({
+      get: jest.fn().mockReturnValue({}),
+    } as never);
+    jest.spyOn(SupersetClient, 'get').mockResolvedValue({
+      json: {
+        result: {
+          id: 99,
+          type: 'table',
+          columns: [],
+          metrics: [],
+        },
+      },
+    } as never);
+    const postSpy = jest.spyOn(SupersetClient, 'post');
+
+    render(
+      <NativeChartPreview
+        chart={{
+          id: 'requests-by-status',
+          title: 'Requests by status',
+          type: 'echarts_timeseries_line',
+          dataset: 'requests',
+        }}
+        datasetId={7}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Run native preview' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'did not return the requested dataset metadata',
+    );
+    expect(postSpy).not.toHaveBeenCalled();
   });
 });
