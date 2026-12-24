@@ -26,6 +26,7 @@ export const RoutePaths = {
   REGISTER: '/register/',
   LOGOUT: '/logout/',
   HOME: '/welcome/',
+  SCRIPT_STUDIO: '/script-studio/',
   FILE_HANDLER: '/file-handler',
   DASHBOARD: '/dashboard/:idOrSlug/',
   DASHBOARD_LIST: '/dashboard/list/',

@@ -137,6 +137,13 @@ class Superset(BaseSupersetView):
 
     @has_access
     @event_logger.log_this
+    @expose("/script-studio/")
+    def script_studio(self) -> FlaskResponse:
+        """Render the Script Studio single-page application."""
+        return super().render_app_template()
+
+    @has_access
+    @event_logger.log_this
     @expose("/slice/<int:slice_id>/")
     def slice(self, slice_id: int) -> FlaskResponse:
         _, slc = get_form_data(slice_id, use_slice_data=True)
