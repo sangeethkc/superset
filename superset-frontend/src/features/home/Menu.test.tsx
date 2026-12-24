@@ -340,6 +340,32 @@ test('should render the navigation', async () => {
   expect(await screen.findByRole('navigation')).toBeInTheDocument();
 });
 
+test('does not show Script Studio navigation to anonymous users', async () => {
+  useSelectorMock.mockReturnValue({ roles: user.roles });
+  render(<Menu {...mockedProps} />, {
+    useRedux: true,
+    useQueryParams: true,
+    useRouter: true,
+    useTheme: true,
+  });
+
+  expect(screen.queryByRole('link', { name: 'Script Studio' })).not.toBeInTheDocument();
+});
+
+test('shows Script Studio navigation to authenticated users', async () => {
+  useSelectorMock.mockReturnValue({ roles: user.roles });
+  render(<Menu {...notanonProps} />, {
+    useRedux: true,
+    useQueryParams: true,
+    useRouter: true,
+    useTheme: true,
+  });
+
+  expect(
+    await screen.findByRole('link', { name: 'Script Studio' }),
+  ).toHaveAttribute('href', '/script-studio/');
+});
+
 test('hides the navigation when the standalone url param is set', async () => {
   const originalLocationHref = window.location.href;
   useSelectorMock.mockReturnValue({ roles: user.roles });
