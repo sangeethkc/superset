@@ -351,6 +351,7 @@ const MAX_CONTRIBUTED_NAV_ENTRIES = 3;
 export function withExtensionPages(
   menu: MenuObjectProps[],
   pages: readonly ContributedPage[],
+  isAuthenticated: boolean,
 ): MenuObjectProps[] {
   // A page the user may not open is left out rather than shown and refused:
   // the gate is on reachability, so an entry here would only advertise a dead
@@ -361,14 +362,19 @@ export function withExtensionPages(
   // The sequence is the one `getMenu` settled -- `order` first, then
   // registration order -- so it is preserved here rather than re-sorted.
   const contributed = [...pages];
-  const scriptStudioEntry = {
-    label: t('Script Studio'),
-    name: 'ScriptStudio',
-    url: ensureAppRoot('/script-studio/'),
-  } as unknown as MenuObjectProps;
+  const baseMenu = isAuthenticated
+    ? [
+        ...menu,
+        {
+          label: t('Script Studio'),
+          name: 'ScriptStudio',
+          url: ensureAppRoot('/script-studio/'),
+        } as unknown as MenuObjectProps,
+      ]
+    : menu;
 
   if (!contributed.length) {
-    return [...menu, scriptStudioEntry];
+    return baseMenu;
   }
 
   const entry = (page: ContributedPage) =>
@@ -392,7 +398,7 @@ export function withExtensionPages(
     }) as unknown as MenuObjectProps;
 
   if (contributed.length <= MAX_CONTRIBUTED_NAV_ENTRIES) {
-    return [...menu, scriptStudioEntry, ...contributed.map(entry)];
+    return [...baseMenu, ...contributed.map(entry)];
   }
 
   // One slot is spent on the dropdown itself, so the bar never holds more
@@ -401,8 +407,7 @@ export function withExtensionPages(
   const folded = contributed.slice(MAX_CONTRIBUTED_NAV_ENTRIES - 1);
 
   return [
-    ...menu,
-    scriptStudioEntry,
+    ...baseMenu,
     ...inline.map(entry),
     {
       label: t('More'),
@@ -801,7 +806,11 @@ export function Menu({
               className="main-nav"
               selectedKeys={activeTabs}
               disabledOverflow
-              items={withExtensionPages(menu, navbarPages).map(item => {
+              items={withExtensionPages(
+                menu,
+                navbarPages,
+                navbarRight.user_is_anonymous === false,
+              ).map(item => {
                 const props = {
                   ...item,
                   label: t(item.label),
